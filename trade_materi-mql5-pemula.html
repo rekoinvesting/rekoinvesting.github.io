@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Materi Belajar MQL5 untuk Pemula — Reko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg-soft: #0f1526;
+    --bg-card: #121930;
+    --bg-card-hover: #162040;
+    --bg-code: #0b0f1c;
+    --border: #232c48;
+    --border-soft: #1a2340;
+    --text: #e7ecf8;
+    --text-dim: #8d98b8;
+    --accent: #4f8cff;
+    --accent-soft: rgba(79,140,255,.12);
+    --cyan: #38cfe0;
+    --green: #34d27b;
+    --yellow: #f5c451;
+    --red: #f4657a;
+    --purple: #a78bfa;
+    --pink: #f472b6;
+    --gold: #f5c451;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(79,140,255,.14), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, rgba(167,139,250,.10), transparent 60%),
+      radial-gradient(700px 400px at 110% 60%, rgba(56,207,224,.08), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.75;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 920px; margin: 0 auto; padding: 0 22px 60px; }
+
+  /* ---------- progress bar ---------- */
+  #progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0;
+    background: linear-gradient(90deg, var(--accent), var(--cyan), var(--purple));
+    z-index: 99;
+    transition: width .1s ease-out;
+  }
+
+  /* ---------- header ---------- */
+  header.hero {
+    position: relative;
+    padding: 70px 0 42px;
+    margin-bottom: 36px;
+    overflow: hidden;
+  }
+  header.hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(600px 280px at 20% 0%, rgba(79,140,255,.18), transparent 65%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(79,140,255,.35);
+    color: var(--accent);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .4px;
+    margin-bottom: 18px;
+  }
+  .hero-tag .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+  header h1 {
+    font-family: "Nunito", Inter, sans-serif;
+    font-size: clamp(1.9rem, 5vw, 2.8rem);
+    font-weight: 900;
+    margin: 0 0 10px;
+    line-height: 1.15;
+    background: linear-gradient(90deg, #fff 30%, var(--accent) 70%, var(--cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  header .sub { color: var(--text-dim); margin: 0; font-size: 1.02rem; max-width: 560px; }
+  .hero-meta {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px;
+  }
+  .hero-meta .chip {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-size: .8rem;
+    color: var(--text-dim);
+  }
+  .hero-meta .chip b { color: var(--text); font-weight: 600; }
+  .hero-meta .chip .hl { color: var(--green); font-weight: 600; }
+
+  /* ---------- sidebar nav ---------- */
+  @media (min-width: 960px) {
+    .container { max-width: 1240px; display: grid; grid-template-columns: 270px 1fr; gap: 44px; padding: 0 40px 60px; }
+    .sidebar { position: sticky; top: 20px; align-self: start; max-height: calc(100vh - 40px); overflow-y: auto; }
+    .main-col { min-width: 0; }
+  }
+  @media (max-width: 959px) { .sidebar { display: none; } }
+
+  .sidebar h2 {
+    font-size: .75rem; text-transform: uppercase; letter-spacing: 1.4px;
+    color: var(--text-dim); margin: 6px 0 12px; font-weight: 700;
+  }
+  .sidebar ol { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+  .sidebar li a {
+    display: flex; align-items: center; gap: 10px;
+    color: var(--text-dim); text-decoration: none;
+    font-size: .88rem; font-weight: 500;
+    padding: 8px 12px; border-radius: 9px;
+    transition: all .15s;
+    border: 1px solid transparent;
+  }
+  .sidebar li a .n {
+    flex-shrink: 0; width: 24px; height: 24px; border-radius: 7px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: .68rem; font-weight: 700; color: var(--text-dim);
+    font-family: "JetBrains Mono", monospace;
+  }
+  .sidebar li a:hover { background: var(--bg-card); color: var(--text); border-color: var(--border); }
+  .sidebar li a.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(79,140,255,.35); }
+  .sidebar li a.active .n { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* ---------- mobile toc ---------- */
+  @media (max-width: 959px) {
+    nav.toc-mobile { display: block; }
+  }
+  @media (min-width: 960px) {
+    nav.toc-mobile { display: none; }
+  }
+  nav.toc-mobile {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 34px;
+  }
+  nav.toc-mobile h2 { font-size: .8rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.2px; margin: 0 0 12px; }
+  nav.toc-mobile ol { padding-left: 18px; margin: 0; }
+  nav.toc-mobile li { margin: 7px 0; font-size: .92rem; }
+  nav.toc-mobile a { color: var(--accent); text-decoration: none; }
+  nav.toc-mobile a:hover { text-decoration: underline; }
+
+  /* ---------- sections ---------- */
+  section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 30px 30px 26px;
+    margin-bottom: 34px;
+    scroll-margin-top: 24px;
+    position: relative;
+  }
+  section::before {
+    content: ""; position: absolute; top: 0; left: 26px; right: 26px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(79,140,255,.5), transparent);
+  }
+  section > h2 {
+    font-family: "Nunito", Inter, sans-serif;
+    font-size: 1.4rem; font-weight: 800;
+    color: var(--text);
+    margin: 0 0 18px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  section > h2 .num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: .8rem; font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid rgba(79,140,255,.35);
+    border-radius: 9px;
+    padding: 5px 10px;
+    letter-spacing: .5px;
+  }
+  section > h2 .ico { font-size: 1.3rem; margin-left: 4px; }
+  h3 {
+    font-size: 1.05rem; font-weight: 700;
+    color: var(--purple);
+    margin: 26px 0 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  h3::before { content: ""; width: 5px; height: 18px; border-radius: 3px; background: linear-gradient(180deg, var(--purple), var(--pink)); }
+  p { margin: 11px 0; color: #c9d2e8; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 7px 0; color: #c9d2e8; }
+  li::marker { color: var(--accent); }
+  strong { color: #fff; }
+
+  /* ---------- code ---------- */
+  .code-block {
+    position: relative;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: .84rem;
+    line-height: 1.65;
+    white-space: pre;
+    margin: 16px 0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 6px 24px rgba(0,0,0,.25);
+  }
+  .code-block::before {
+    content: "MQL5";
+    position: absolute; top: 10px; right: 14px;
+    font-size: .65rem; font-weight: 600; letter-spacing: 1px;
+    color: var(--text-dim); opacity: .6;
+    font-family: "Inter", sans-serif;
+  }
+  .code-block .comment { color: #5d688a; font-style: italic; }
+  .code-block .keyword { color: var(--purple); font-weight: 500; }
+  .code-block .string { color: #7ee787; }
+  .code-block .func { color: var(--accent); }
+  .code-block .type { color: #38cfe0; }
+  .code-block .var { color: #f5b566; }
+  .inline-code {
+    background: var(--accent-soft);
+    border: 1px solid rgba(79,140,255,.25);
+    border-radius: 6px;
+    padding: 1.5px 7px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: .85em;
+    color: var(--cyan);
+  }
+  .code-actions { display: flex; gap: 8px; margin: -6px 0 0; }
+  .copy-btn {
+    margin-bottom: 6px;
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 9px;
+    padding: 6px 14px;
+    font-size: .78rem; font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: "Inter", sans-serif;
+  }
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(79,140,255,.2); }
+  .code-block .code-cap { display: block; font-family: "Inter", sans-serif; font-size: .72rem; font-weight: 600; letter-spacing: .5px; color: var(--text-dim); margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border-soft); }
+  .copy-btn.copied { color: var(--green); border-color: var(--green); }
+
+  /* ---------- callouts ---------- */
+  .callout {
+    border-radius: 12px;
+    padding: 15px 18px;
+    margin: 18px 0;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-left: 4px solid;
+    position: relative;
+  }
+  .callout.info { border-left-color: var(--accent); background: linear-gradient(180deg, rgba(79,140,255,.06), var(--bg-soft)); }
+  .callout.warn { border-left-color: var(--yellow); background: linear-gradient(180deg, rgba(245,196,81,.06), var(--bg-soft)); }
+  .callout.danger { border-left-color: var(--red); background: linear-gradient(180deg, rgba(244,101,122,.06), var(--bg-soft)); }
+  .callout.tip { border-left-color: var(--green); background: linear-gradient(180deg, rgba(52,210,123,.06), var(--bg-soft)); }
+  .callout .title { font-weight: 700; margin-bottom: 5px; display: block; font-size: .92rem; }
+  .callout.info .title { color: var(--accent); }
+  .callout.warn .title { color: var(--yellow); }
+  .callout.danger .title { color: var(--red); }
+  .callout.tip .title { color: var(--green); }
+  .callout p, .callout li { font-size: .92rem; }
+
+  /* ---------- tables ---------- */
+  .tbl-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); margin: 16px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-soft);
+    font-size: .92rem;
+  }
+  th, td { padding: 11px 15px; text-align: left; border-bottom: 1px solid var(--border-soft); }
+  th {
+    background: rgba(79,140,255,.07);
+    color: var(--text); font-weight: 700; font-size: .78rem;
+    text-transform: uppercase; letter-spacing: .8px;
+    position: sticky; top: 0;
+  }
+  td { color: #c9d2e8; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background .12s; }
+  tbody tr:hover { background: rgba(79,140,255,.05); }
+
+  /* ---------- cards ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+  }
+  .card {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    transition: all .18s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--cyan));
+    opacity: .8;
+    transform: scaleX(0); transform-origin: left; transition: transform .25s;
+  }
+  .card:hover { transform: translateY(-3px); border-color: rgba(79,140,255,.4); background: var(--bg-card-hover); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .card:hover::before { transform: scaleX(1); }
+  .card h4 { margin: 0 0 8px; font-size: 1rem; color: var(--cyan); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .card h4 .ci { font-size: 1.1rem; }
+  .card p { margin: 0; font-size: .88rem; color: var(--text-dim); line-height: 1.6; }
+  .card a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .card a:hover { text-decoration: underline; }
+
+  /* ---------- steps ---------- */
+  .steps { position: relative; padding-left: 44px; margin: 20px 0; }
+  .steps::before {
+    content: ""; position: absolute; left: 16px; top: 10px; bottom: 10px; width: 2px;
+    background: linear-gradient(180deg, var(--accent), var(--purple), var(--pink));
+    opacity: .4;
+  }
+  .step {
+    position: relative;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    transition: all .18s;
+  }
+  .step:hover { border-color: rgba(79,140,255,.4); transform: translateX(4px); }
+  .step-num {
+    position: absolute; left: -44px; top: 16px;
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    color: #fff;
+    font-weight: 800;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .9rem;
+    box-shadow: 0 4px 14px rgba(79,140,255,.4);
+    font-family: "JetBrains Mono", monospace;
+  }
+  .step h4 { margin: 0 0 5px; color: var(--text); font-size: .98rem; font-weight: 700; }
+  .step p { margin: 0; color: var(--text-dim); font-size: .9rem; line-height: 1.65; }
+
+  /* ---------- footer ---------- */
+  footer {
+    margin-top: 40px;
+    padding: 26px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: .85rem;
+  }
+  footer .sep { margin: 8px 0; }
+  footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  footer a:hover { text-decoration: underline; }
+
+  /* ---------- back to top ---------- */
+  #toTop {
+    position: fixed; right: 22px; bottom: 22px;
+    width: 44px; height: 44px;
+    background: var(--accent);
+    color: #fff;
+    border: none; border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 20px rgba(79,140,255,.45);
+    opacity: 0; transform: translateY(14px);
+    transition: all .25s;
+    z-index: 50;
+  }
+  #toTop.show { opacity: 1; transform: translateY(0); }
+  #toTop:hover { transform: translateY(-3px); }
+
+  /* ---------- media ---------- */
+  @media (max-width: 640px) {
+    section { padding: 22px 18px; }
+    section > h2 { font-size: 1.2rem; }
+    header.hero { padding: 44px 0 28px; }
+    .steps { padding-left: 40px; }
+    .step-num { left: -40px; width: 28px; height: 28px; font-size: .8rem; }
+    .steps::before { left: 14px; }
+    th, td { padding: 9px 11px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div class="container">
+
+  <!-- ============ SIDEBAR NAV (desktop) ============ -->
+  <aside class="sidebar">
+    <h2>Daftar Isi</h2>
+    <ol id="sideNav">
+      <li><a href="#sec1"><span class="n">01</span> Apa itu MQL5 &amp; EA?</a></li>
+      <li><a href="#sec2"><span class="n">02</span> Struktur EA</a></li>
+      <li><a href="#sec3"><span class="n">03</span> Sintaks Dasar</a></li>
+      <li><a href="#sec4"><span class="n">04</span> Fungsi Bawaan</a></li>
+      <li><a href="#sec5"><span class="n">05</span> EA Pertama: EMA Cross</a></li>
+      <li><a href="#sec6"><span class="n">06</span> Kelas CTrade</a></li>
+      <li><a href="#sec7"><span class="n">07</span> Money Management</a></li>
+      <li><a href="#sec8"><span class="n">08</span> Strategy Tester</a></li>
+      <li><a href="#sec9"><span class="n">09</span> Alur Kerja → Live</a></li>
+      <li><a href="#sec10"><span class="n">10</span> Troubleshooting</a></li>
+      <li><a href="#sec11"><span class="n">11</span> Roadmap Lanjutan</a></li>
+      <li><a href="#sec12"><span class="n">12</span> Sumber Belajar</a></li>
+    </ol>
+  </aside>
+
+  <!-- ============ MAIN COLUMN ============ -->
+  <main class="main-col">
+
+  <header class="hero">
+    <span class="hero-tag"><span class="dot"></span> MATERI LENGKAP · MQL5 · 12 BAB</span>
+    <h1>Belajar MQL5 dari Nol</h1>
+    <p class="sub">Panduan lengkap untuk membangun <strong>Expert Advisor (EA)</strong> di MetaTrader 5 — dari sintaks dasar sampai live trading.</p>
+    <div class="hero-meta">
+      <div class="chip">Dibuat untuk <b>Reko</b></div>
+      <div class="chip">Level <b>Pemula</b></div>
+      <div class="chip">Diperbarui <b>14 Des 2026</b></div>
+      <div class="chip"><span class="hl">✓ 12 bab</span> · siap dipelajari</div>
+    </div>
+  </header>
+
+  <nav class="toc-mobile">
+    <h2>Daftar Isi</h2>
+    <ol>
+      <li><a href="#sec1">Apa itu MQL5 &amp; Expert Advisor?</a></li>
+      <li><a href="#sec2">Mengenal Struktur EA</a></li>
+      <li><a href="#sec3">Sintaks Dasar MQL5</a></li>
+      <li><a href="#sec4">Fungsi-Fungsi Bawaan yang Wajib Diingat</a></li>
+      <li><a href="#sec5">Membuat EA Pertama: EMA Crossover</a></li>
+      <li><a href="#sec6">Kelas CTrade — Cara Modern Eksekusi Order</a></li>
+      <li><a href="#sec7">Money Management &amp; Risiko</a></li>
+      <li><a href="#sec8">Strategy Tester &amp; Backtest</a></li>
+      <li><a href="#sec9">Alur Kerja: Dari Ide ke Live</a></li>
+      <li><a href="#sec10">Troubleshooting &amp; Kesalahan Umum</a></li>
+      <li><a href="#sec11">Roadmap Lanjutan</a></li>
+      <li><a href="#sec12">Sumber Belajar</a></li>
+    </ol>
+  </nav>
+
+  <!-- ============================ SECTION 1 ============================ -->
+  <section id="sec1">
+    <h2><span class="num">01</span> Apa itu MQL5 &amp; Expert Advisor? </h2>
+
+    <p><strong>MQL5</strong> adalah bahasa pemrograman khusus yang dibuat oleh MetaQuotes untuk MetaTrader 5.
+       Mirip dengan C++, tetapi dengan library trading yang sudah terpasang: baca harga, eksekusi order,
+       hitung indikator, akses chart, dan lain-lain.</p>
+
+    <p><strong>Expert Advisor (EA)</strong> adalah program otomatis yang dipasang di chart MT5.
+       EA akan menjalankan logika trading tanpa campur tangan manual — cocok untuk strategi yang
+       punya aturan jelas, dan untuk disiplin eksekusi (karena manusia sering deviasi dari rencana).</p>
+
+    <div class="callout info">
+      <span class="title">💡 Konsep penting</span>
+      EA <em>tidak</em> membuat keputusan baru — EA hanya mengeksekusi aturan yang <em>engkau</em> tentukan.
+      EA hanya sebaik logikanya. Jika strategimu tidak punya edge, EA tidak akan membuatnya muncul.
+    </div>
+
+    <h3>Jenis program MQL5</h3>
+    <div class="tbl-wrap"><table>
+      <tr><th>Jenis</th><th>File</th><th>Tempat simpan</th><th>Perilaku</th></tr>
+      <tr><td>Expert Advisor</td><td>.mq5</td><td><span class="inline-code">MQL5/Experts/</span></td><td>Trading otomatis</td></tr>
+      <tr><td>Custom Indicator</td><td>.mq5</td><td><span class="inline-code">MQL5/Indicators/</span></td><td>Hitung &amp; gambar indikator</td></tr>
+      <tr><td>Script</td><td>.mq5</td><td><span class="inline-code">MQL5/Scripts/</span></td><td>Jalankan sekali saat di-double-click</td></tr>
+      <tr><td>Library</td><td>.mqh</td><td><span class="inline-code">MQL5/Include/</span></td><td>Header, di-include ke file lain</td></tr>
+      <tr><td>Property</td><td>.mq5</td><td><span class="inline-code">MQL5/Properties/</span></td><td>Seting chart via script</td></tr>
+    </table></div>
+
+    <p>Fokus materi ini adalah <strong>Expert Advisor</strong>.</p>
+  </section>
+
+  <!-- ============================ SECTION 2 ============================ -->
+  <section id="sec2">
+    <h2><span class="num">02</span> Mengenal Struktur EA </h2>
+
+    <p>Setiap EA punya tiga fungsi khusus (event handlers) yang dipanggil oleh platform MT5:</p>
+
+    <div class="grid">
+      <div class="card">
+        <h4><span class="ci">⚙️</span>OnInit()</h4>
+        <p>Dieksekusi sekali saat EA dipasang / di-reload di chart. Tempat untuk setup:
+           inisialisasi variabel global, buat handle indikator, baca input parameter, validasi.</p>
+      </div>
+      <div class="card">
+        <h4><span class="ci">⚡</span>OnTick()</h4>
+        <p>Dieksekusi setiap kali ada <em>tick harga baru</em> masuk. Di sinilah logika trading utama
+           ditulis: cek sinyal, cari posisi, eksekusi order, atur SL/TP, kelola posisi terbuka.</p>
+      </div>
+      <div class="card">
+        <h4><span class="ci">🧹</span>OnDeinit()</h4>
+        <p>Dieksekusi sekali saat EA dilepas dari chart / di-reload. Tempat untuk cleanup:
+           hapus handle indikator, simpan data, tampilkan pesan.</p>
+      </div>
+    </div>
+
+    <div class="code-block"><span class="comment">// EA skeleton — template yang selalu ada</span>
+<span class="keyword">#include</span> <span class="string">&lt;Trade\Trade.mqh&gt;</span>  <span class="comment">// kelas CTrade</span>
+
+<span class="keyword">input</span> <span class="type">double</span> <span class="var">InpLotSize</span> = 0.1;       <span class="comment">// ukuran lot default</span>
+<span class="keyword">input</span> <span class="type">int</span>    <span class="var">InpFastEMA</span> = 12;       <span class="comment">// periode EMA cepat</span>
+<span class="keyword">input</span> <span class="type">int</span>    <span class="var">InpSlowEMA</span> = 26;       <span class="comment">// periode EMA lambat</span>
+
+<span class="type">CTrade</span>   <span class="var">trade</span>;
+<span class="type">int</span>      <span class="var">hFast</span>, <span class="var">hSlow</span>;
+
+<span class="type">int</span> <span class="func">OnInit</span>()
+{
+   <span class="comment">// Setup indicator handle di sini</span>
+   <span class="var">hFast</span> = <span class="func">iMA</span>(<span class="var">_Symbol</span>, <span class="var">_Period</span>, <span class="var">InpFastEMA</span>, 0, <span class="type">MODE_EMA</span>, <span class="type">PRICE_CLOSE</span>);
+   <span class="var">hSlow</span> = <span class="func">iMA</span>(<span class="var">_Symbol</span>, <span class="var">_Period</span>, <span class="var">InpSlowEMA</span>, 0, <span class="type">MODE_EMA</span>, <span class="type">PRICE_CLOSE</span>);
+   <span class="keyword">return</span> (<span class="var">hFast</span> == <span class="type">INVALID_HANDLE</span> || <span class="var">hSlow</span> == <span class="type">INVALID_HANDLE</span>) ? <span class="type">INIT_FAILED</span> : <span class="type">INIT_SUCCEEDED</span>;
+}
+
+<span class="type">void</span> <span class="func">OnTick</span>()
+{
+   <span class="comment">// logika trading utama</span>
+}
+
+<span class="type">int</span> <span class="func">OnDeinit</span>(<span class="type">const</span> <span class="type">int</span> <span class="var">reason</span>)
+{
+   <span class="comment">// cleanup</span>
+   <span class="keyword">return</span> <span class="type">0</span>;
+}</div>
+
+    <div class="callout tip">
+      <span class="title">✅ Tips</span>
+      Jangan lupa: MT5 menyimpan EA di folder <span class="inline-code">MQL5/Experts/</span> di Data Folder MT5
+      (klik <em>File → Open Data Folder</em> di menu MT5). Setelah menulis kode, buka <em>MetaEditor</em>
+      (F4) untuk compile, lalu refresh Navigator di MT5 (F5) untuk melihat EA-nya.
+    </div>
+  </section>
+
+  <!-- ============================ SECTION 3 ============================ -->
+  <section id="sec3">
+    <h2><span class="num">03</span> Sintaks Dasar MQL5 </h2>
+
+    <h3>1. Komentar &amp; Tipe Data</h3>
+    <div class="code-block"><span class="comment">// komentar satu baris</span>
+<span class="comment">/* komentar
+   multi-baris */</span>
+
+<span class="type">int</span>    <span class="var">a</span> = 42;             <span class="comment">// bilangan bulat</span>
+<span class="type">double</span> <span class="var">b</span> = 3.14;            <span class="comment">// floating point (harga, lot, dll)</span>
+<span class="type">string</span> <span class="var">c</span> = <span class="string">"EURUSD"</span>;        <span class="comment">// teks</span>
+<span class="type">bool</span>   <span class="var">d</span> = <span class="type">true</span>;           <span class="comment">// true/false</span>
+<span class="type">datetime</span> <span class="var">t</span> = <span class="func">TimeCurrent</span>();  <span class="comment">// timestamp</span>
+<span class="type">long</span>   <span class="var">e</span> = 100;             <span class="comment">// angka besar (tick value)</span>
+
+<span class="comment">// Array (indeks mulai dari 0)</span>
+<span class="type">double</span> <span class="var">hargas</span>[5];
+<span class="func">ArrayResize</span>(<span class="var">hargas</span>, 10);   <span class="comment">// ubah ukuran</span>
+
+<span class="comment">// Variabel array untuk data indikator: pakai ArraySetAsSeries</span>
+<span class="type">double</span> <span class="var">maBuffer</span>[];
+<span class="func">ArraySetAsSeries</span>(<span class="var">maBuffer</span>, <span class="type">true</span>);   <span class="comment">// maBuffer[0] = baris terakhir</span></div>
+
+    <h3>2. Operasi Logika &amp; Perbandingan</h3>
+    <div class="code-block"><span class="comment">// Aritmatika: + - * / %</span>
+<span class="comment">// Perbandingan: == != &gt; &lt; &gt;= &lt;=</span>
+<span class="comment">// Logika: &amp;&amp; (AND), || (OR), ! (NOT)</span>
+<span class="comment">// Bitwise: &amp; | ^ ~ &lt;&lt; &gt;&gt;</span>
+
+<span class="type">bool</span> <span class="var">sinyalBuy</span> = (<span class="var">fastEma</span> &gt; <span class="var">slowEma</span>) &amp;&amp; (<span class="var">rsi</span> &lt; 70.0);</div>
+
+    <h3>3. Struktur Kontrol</h3>
+    <div class="code-block"><span class="comment">// if / else</span>
+<span class="keyword">if</span> (<span class="var">sinyalBuy</span>)
+{
+   <span class="func">Print</span>(<span class="string">"Masuk BUY"</span>);
+}
+<span class="keyword">else</span> <span class="keyword">if</span> (<span class="var">sinyalSell</span>)
+{
+   <span class="func">Print</span>(<span class="string">"Masuk SELL"</span>);
+}
+<span class="keyword">else</span>
+{
+   <span class="func">Print</span>(<span class="string">"Tunggu"</span>);
+}
+
+<span class="comment">// for</span>
+<span class="keyword">for</span> (<span class="type">int</span> <span class="var">i</span> = 0; <span class="var">i</span> &lt; 10; <span class="var">i</span>++) { <span class="comment">/* ... */</span> }
+
+<span class="comment">// while</span>
+<span class="keyword">while</span> (<span class="func">PositionsTotal</span>() &gt; 0) { <span class="comment">/* ... */</span> }
+
+<span class="comment">// switch</span>
+<span class="keyword">switch</span> (<span class="var">signal</span>)
+{
+   <span class="keyword">case</span> <span class="type">SIGNAL_BUY</span>:  <span class="comment">/* ... */</span> <span class="keyword">break</span>;
+   <span class="keyword">case</span> <span class="type">SIGNAL_SELL</span>: <span class="comment">/* ... */</span> <span class="keyword">break</span>;
+   <span class="keyword">default</span>:          <span class="comment">/* ... */</span> <span class="keyword">break</span>;
+}</div>
+
+    <h3>4. Fungsi &amp; Parameter</h3>
+    <div class="code-block"><span class="comment">// Definisikan fungsi (kembali nilai)</span>
+<span class="type">double</span> <span class="func">HitungRisiko</span>(<span class="type">double</span> <span class="var">saldo</span>, <span class="type">double</span> <span class="var">persen</span>)
+{
+   <span class="keyword">return</span> <span class="var">saldo</span> * (<span class="var">persen</span> / 100.0);
+}
+
+<span class="comment">// Panggil</span>
+<span class="type">double</span> <span class="var">riskUsd</span> = <span class="func">HitungRisiko</span>(<span class="func">AccountInfoDouble</span>(<span class="type">ACCOUNT_EQUITY</span>), 1.0);</div>
+
+    <div class="callout warn">
+      <span class="title">⚠️ Perhatian penting: array &amp; indeks</span>
+      Di MQL5, dua cara membaca array berbeda:
+      <ul>
+        <li><span class="inline-code">CopyBuffer(handle, 0, 0, 5, arr)</span> → <em>arr[0]</em> = baris terbaru.</li>
+        <li><span class="inline-code">iClose</span> / <span class="inline-code">iMA</span> dengan indeks 0 → juga baris terbaru.</li>
+        <li>Indeks <strong>1</strong> = baris sebelumnya, <strong>2</strong> = baris sebelum sebelumnya, dst.</li>
+      </ul>
+      Untuk EA, <strong>selalu gunakan baris yang sudah close (indeks 1)</strong> untuk keputusan sinyal,
+      bukan baris yang masih bergerak (indeks 0). Ini mencegah repainting sinyal.
+    </div>
+
+    <h3>5. String &amp; Format</h3>
+    <div class="code-block"><span class="type">string</span> <span class="var">msg</span> = <span class="string">"Sinyal: "</span> + <span class="func">DoubleToString</span>(<span class="var">harga</span>, 2);
+<span class="func">PrintFormat</span>(<span class="string">"Posisi #%d: %s %f lots @ %f"</span>, <span class="var">ticket</span>, <span class="var">direction</span>, <span class="var">lot</span>, <span class="var">openPrice</span>);
+<span class="func">StringFormat</span>(<span class="string">"Harga %s saat ini: %.5f"</span>, <span class="var">_Symbol</span>, <span class="func">SymbolInfoDouble</span>(<span class="var">_Symbol</span>, <span class="type">SYMBOL_ASK</span>));</div>
+  </section>
+
+  <!-- ============================ SECTION 4 ============================ -->
+  <section id="sec4">
+    <h2><span class="num">04</span> Fungsi-Fungsi Bawaan yang Wajib Diingat </h2>
+
+    <h3>Membaca Pasar &amp; Harga</h3>
+    <div class="tbl-wrap"><table>
+      <tr><th>Fungsi</th><th>Keterangan</th></tr>
+      <tr><td><span class="inline-code">SymbolInfoDouble(_Symbol, SYMBOL_ASK)</span></td><td>Harga jual (untuk BUY)</td></tr>
+      <tr><td><span class="inline-code">SymbolInfoDouble(_Symbol, SYMBOL_BID)</span></td><td>Harga beli (untuk SELL)</td></tr>
+      <tr><td><span class="inline-code">SymbolInfoInteger(_Symbol, SYMBOL_DIGITS)</span></td><td>Jumlah digit (5 untuk FX)</td></tr>
+      <tr><td><span class="inline-code">SymbolInfoInteger(_Symbol, SYMBOL_VOLUME_MIN)</span></td><td>Lot minimum broker</td></tr>
+      <tr><td><span class="inline-code">SymbolInfoInteger(_Symbol, SYMBOL_TRADE_TICKS)</span></td><td>Tick saat ini</td></tr>
+      <tr><td><span class="inline-code">SymbolInfoInteger(_Symbol, SYMBOL_TRADE_MODE)</span></td><td>Check trading aktif (bukan disabled)</td></tr>
+    </table></div>
+
+    <h3>Membaca Data OHLC &amp; Indikator</h3>
+    <div class="tbl-wrap"><table>
+      <tr><th>Fungsi</th><th>Keterangan</th></tr>
+      <tr><td><span class="inline-code">iClose(_Symbol, 0, shift)</span></td><td>Close pada shift (0=terbaru, 1=sebelumnya)</td></tr>
+      <tr><td><span class="inline-code">iHigh / iLow / iOpen / iVolume</span></td><td>Sama, untuk data lainnya</td></tr>
+      <tr><td><span class="inline-code">iMA(_Symbol, _Period, period, shift, MODE_EMA, PRICE_CLOSE, 0)</span></td><td>Value MA pada bar terakhir</td></tr>
+      <tr><td><span class="inline-code">iMA(_Symbol, _Period, period, 0, MODE_EMA, PRICE_CLOSE)</span> → handle</td><td>Buat handle untuk CopyBuffer</td></tr>
+      <tr><td><span class="inline-code">iRSI(_Symbol, _Period, period, PRICE_CLOSE)</span> → handle</td><td>Handle RSI</td></tr>
+      <tr><td><span class="inline-code">CopyBuffer(handle, bufferIdx, start, count, arr)</span></td><td>Salin nilai buffer ke array</td></tr>
+    </table></div>
+
+    <h3>Manajemen Posisi</h3>
+    <div class="tbl-wrap"><table>
+      <tr><th>Fungsi</th><th>Keterangan</th></tr>
+      <tr><td><span class="inline-code">PositionsTotal()</span></td><td>Jumlah posisi terbuka di akun</td></tr>
+      <tr><td><span class="inline-code">PositionGetTicket(i)</span></td><td>Tiket posisi ke-i</td></tr>
+      <tr><td><span class="inline-code">PositionSelectByTicket(ticket)</span></td><td>Pilih posisi berdasarkan tiket</td></tr>
+      <tr><td><span class="inline-code">PositionGetDouble(POSITION_PRICE_OPEN)</span></td><td>Harga open posisi</td></tr>
+      <tr><td><span class="inline-code">PositionGetInteger(POSITION_TYPE)</span></td><td>POSITION_TYPE_BUY / SELL</td></tr>
+      <tr><td><span class="inline-code">PositionGetDouble(POSITION_PROFIT)</span></td><td>Profit/loss posisi (USD)</td></tr>
+      <tr><td><span class="inline-code">PositionModify(ticket, sl, tp)</span></td><td>Ubah SL/TP posisi</td></tr>
+      <tr><td><span class="inline-code">PositionClose(ticket)</span></td><td>Close posisi (via CTrade: <span class="inline-code">trade.PositionClose(ticket)</span>)</td></tr>
+    </table></div>
+
+    <h3>Manajemen Akun &amp; Waktu</h3>
+    <div class="tbl-wrap"><table>
+      <tr><th>Fungsi</th><th>Keterangan</th></tr>
+      <tr><td><span class="inline-code">AccountInfoDouble(ACCOUNT_EQUITY)</span></td><td>Equity akun</td></tr>
+      <tr><td><span class="inline-code">AccountInfoDouble(ACCOUNT_BALANCE)</span></td><td>Saldo akun</td></tr>
+      <tr><td><span class="inline-code">TimeCurrent()</span></td><td>Server time saat ini</td></tr>
+      <tr><td><span class="inline-code">TimeDayOfWeek(TimeCurrent())</span></td><td>0=Sunday … 6=Saturday</td></tr>
+      <tr><td><span class="inline-code">SymbolInfoInteger(_Symbol, SYMBOL_TRADE_MODE)</span></td><td>0=disabled, 1+=active (periksa sebelum order)</td></tr>
+    </table></div>
+  </section>
+
+  <!-- ============================ SECTION 5 ============================ -->
+  <section id="sec5">
+    <h2><span class="num">05</span> Membuat EA Pertama: EMA Crossover </h2>
+
+    <p>Contoh EA paling dasar untuk pemula: masuk <strong>BUY</strong> saat EMA cepat (12)
+       menembus EMA lambat (26) ke atas, dan <strong>SELL</strong> saat terjadi sebaliknya.
+       SL dan TP dihitung dari ATR (Average True Range) agar adaptif terhadap volatilitas.</p>
+
+    <p>Salin kode di bawah, simpan sebagai file <span class="inline-code">EmaCrossover.mq5</span>
+       di folder <span class="inline-code">MQL5/Experts/</span>, lalu compile di MetaEditor (F7).</p>
+
+    <button class="copy-btn" data-target="code-ema">📋 Copy Code</button>
+    <div class="code-block" id="code-ema"><span class="code-cap">EmaCrossover.mq5 — salin, simpan di MQL5/Experts/, compile (F7)</span><span class="comment">//+------------------------------------------------------------------+</span>
+<span class="comment">//| EmaCrossover.mq5 — EA sederhana untuk pemula |</span>
+<span class="comment">//| Signal: EMA fast crosses EMA slow |</span>
+<span class="comment">//| SL/TP: dihitung dari ATR |</span>
+<span class="comment">//+------------------------------------------------------------------+</span>
+<span class="keyword">#include</span> <span class="string">&lt;Trade\Trade.mqh&gt;</span>   <span class="comment">// kelas CTrade</span>
+
+<span class="keyword">input</span> <span class="type">group</span>  <span class="string">"=== Signal ==="</span>
+<span class="keyword">input</span> <span class="type">int</span>   <span class="var">InpFastEMA</span>    = 12;     <span class="comment">// Periode EMA cepat</span>
+<span class="keyword">input</span> <span class="type">int</span>   <span class="var">InpSlowEMA</span>    = 26;     <span class="comment">// Periode EMA lambat</span>
+<span class="keyword">input</span> <span class="type">int</span>   <span class="var">InpATR_Period</span> = 14;     <span class="comment">// Periode ATR untuk SL/TP</span>
+
+<span class="keyword">input</span> <span class="type">group</span>  <span class="string">"=== Risk ==="</span>
+<span class="keyword">input</span> <span class="type">double</span> <span class="var">InpRiskPct</span>    = 1.0;    <span class="comment">// Risiko per trade (% dari equity)</span>
+<span class="keyword">input</span> <span class="type">double</span> <span class="var">InpATR_SL_Mult</span>= 1.5;    <span class="comment">// SL = ATR × mult</span>
+<span class="keyword">input</span> <span class="type">double</span> <span class="var">InpATR_TP_Mult</span>= 3.0;    <span class="comment">// TP = ATR × mult</span>
+<span class="keyword">input</span> <span class="type">bool</span>   <span class="var">InpUseFixedLot</span> = <span class="type">false</span>; <span class="comment">// pakai lot tetap (jangan risk-based)</span>
+<span class="keyword">input</span> <span class="type">double</span> <span class="var">InpFixedLot</span>  = 0.10;    <span class="comment">// lot jika InpUseFixedLot=true</span>
+
+<span class="keyword">input</span> <span class="type">group</span>  <span class="string">"=== Trading ==="</span>
+<span class="keyword">input</span> <span class="type">int</span>   <span class="var">InpMagic</span> = <span class="type">123456</span>;   <span class="comment">// Magic number unik per EA</span>
+<span class="keyword">input</span> <span class="type">int</span>   <span class="var">InpSlippage</span> = <span class="type">20</span>;   <span class="comment">// slippage maksimum (points)</span>
+
+<span class="type">CTrade</span>   <span class="var">trade</span>;
+<span class="type">int</span>      <span class="var">hFast</span>, <span class="var">hSlow</span>, <span class="var">hATR</span>;
+<span class="type">double</span>   <span class="var">emaFastBuf</span>[], <span class="var">emaSlowBuf</span>[], <span class="var">atrBuf</span>[];
+<span class="type">bool</span>     <span class="var">isRunning</span> = <span class="type">false</span>;
+
+<span class="comment">//+------------------------------------------------------------------+</span>
+<span class="type">int</span> <span class="func">OnInit</span>()
+{
+   <span class="var">hFast</span> = <span class="func">iMA</span>(<span class="var">_Symbol</span>, <span class="var">_Period</span>, <span class="var">InpFastEMA</span>, <span class="type">0</span>, <span class="type">MODE_EMA</span>, <span class="type">PRICE_CLOSE</span>);
+   <span class="var">hSlow</span> = <span class="func">iMA</span>(<span class="var">_Symbol</span>, <span class="var">_Period</span>, <span class="var">InpSlowEMA</span>, <span class="type">0</span>, <span class="type">MODE_EMA</span>, <span class="type">PRICE_CLOSE</span>);
+   <span class="var">hATR</span>  = <span class="func">iATR</span>(<span class="var">_Symbol</span>, <span class="var">_Period</span>, <span class="var">InpATR_Period</span>);
+
+   <span class="keyword">if</span>(<span class="var">hFast</span> == <span class="type">INVALID_HANDLE</span> ||
+      <span class="var">hSlow</span> == <span class="type">INVALID_HANDLE</span> ||
+      <span class="var">hATR</span>  == <span class="type">INVALID_HANDLE</span>)
+   {
+      <span class="func">Print</span>(<span class="string">"Gagal buat handle indikator"</span>);
+      <span class="keyword">return</span> <span class="type">INIT_FAILED</span>;
+   }
+
+   <span class="var">ArraySetAsSeries</span>(<span class="var">emaFastBuf</span>, <span class="type">true</span>);
+   <span class="var">ArraySetAsSeries</span>(<span class="var">emaSlowBuf</span>, <span class="type">true</span>);
+   <span class="var">ArraySetAsSeries</span>(<span class="var">atrBuf</span>,     <span class="type">true</span>);
+
+   <span class="comment">// set properti trading di CTrade</span>
+   <span class="var">trade</span>.<span class="func">SetExpertMagicNumber</span>(<span class="var">InpMagic</span>);
+   <span class="var">trade</span>.<span class="func">SetDeviationInPoints</span>(<span class="var">InpSlippage</span>);
+
+   <span class="func">Print</span>(<span class="string">"EA EmaCrossover siap — magic "</span> + <span class="func">IntegerToString</span>(<span class="var">InpMagic</span>));
+   <span class="keyword">return</span> <span class="type">INIT_SUCCEEDED</span>;
+}
+
+<span class="comment">//+------------------------------------------------------------------+</span>
+<span class="type">void</span> <span class="func">OnTick</span>()
+{
+   <span class="comment">// 1. Validasi: trading aktif? magic sudah di-set?</span>
+   <span class="keyword">if</span> (<span class="func">SymbolInfoInteger</span>(<span class="var">_Symbol</span>, <span class="type">SYMBOL_TRADE_MODE</span>) == <span class="type">SYMBOL_TRADE_MODE_DISABLED</span>)
+      <span class="keyword">return</span>;
+
+   <span class="comment">// 2. Salin buffer: baris 0 (terbaru) &amp; 1 (close terakhir)</span>
+   <span class="keyword">if</span> (<span class="func">CopyBuffer</span>(<span class="var">hFast</span>, 0, 0, 2, <span class="var">emaFastBuf</span>) &lt; 2 ||
+       <span class="func">CopyBuffer</span>(<span class="var">hSlow</span>, 0, 0, 2, <span class="var">emaSlowBuf</span>) &lt; 2 ||
+       <span class="func">CopyBuffer</span>(<span class="var">hATR</span>,  0, 0, 2, <span class="var">atrBuf</span>)     &lt; 2)
+      <span class="keyword">return</span>;
+
+   <span class="comment">// 3. Cek apakah sinyal baru (kros dari bar close ke close)</span>
+   <span class="type">double</span> <span class="var">fast1</span> = <span class="var">emaFastBuf</span>[1], <span class="var">fast0</span> = <span class="var">emaFastBuf</span>[0];
+   <span class="type">double</span> <span class="var">slow1</span> = <span class="var">emaSlowBuf</span>[1], <span class="var">slow0</span> = <span class="var">emaSlowBuf</span>[0];
+   <span class="type">bool</span>   <span class="var">crossUp</span>   = (<span class="var">fast1</span> &lt;= <span class="var">slow1</span>) &amp;&amp; (<span class="var">fast0</span> &gt;  <span class="var">slow0</span>);
+   <span class="type">bool</span>   <span class="var">crossDown</span> = (<span class="var">fast1</span> &gt;= <span class="var">slow1</span>) &amp;&amp; (<span class="var">fast0</span> &lt;  <span class="var">slow0</span>);
+
+   <span class="comment">// 4. Cek posisi yang sudah ada (magic = EA kita)</span>
+   <span class="type">int</span> <span class="var">posCount</span> = <span class="func">PositionsTotal</span>();
+   <span class="type">bool</span> <span class="var">hasBuy</span> = <span class="type">false</span>, <span class="var">hasSell</span> = <span class="type">false</span>;
+   <span class="keyword">for</span>(<span class="type">int</span> <span class="var">i</span> = 0; <span class="var">i</span> &lt; <span class="var">posCount</span>; <span class="var">i</span>++)
+   {
+      <span class="type">long</span> <span class="var">ticket</span> = <span class="func">PositionGetTicket</span>(<span class="var">i</span>);
+      <span class="keyword">if</span>(<span class="var">ticket</span> == 0 || !<span class="func">PositionSelectByTicket</span>(<span class="var">ticket</span>)) <span class="keyword">continue</span>;
+      <span class="keyword">if</span>(<span class="func">PositionGetString</span>(<span class="type">POSITION_SYMBOL</span>) != <span class="var">_Symbol</span>)  <span class="keyword">continue</span>;
+      <span class="keyword">if</span>(<span class="func">PositionGetInteger</span>(<span class="type">POSITION_MAGIC</span>) != <span class="var">InpMagic</span>)  <span class="keyword">continue</span>;
+      <span class="keyword">if</span>(<span class="func">PositionGetInteger</span>(<span class="type">POSITION_TYPE</span>) == <span class="type">POSITION_TYPE_BUY</span>)  <span class="var">hasBuy</span>  = <span class="type">true</span>;
+      <span class="keyword">if</span>(<span class="func">PositionGetInteger</span>(<span class="type">POSITION_TYPE</span>) == <span class="type">POSITION_TYPE_SELL</span>) <span class="var">hasSell</span> = <span class="type">true</span>;
+   }
+
+   <span class="comment">// 5. Jika ada posisi, tutup saat sinyal berlawanan</span>
+   <span class="keyword">if</span> (<span class="var">hasBuy</span> &amp;&amp; <span class="var">crossDown</span>)
+   {
+      <span class="func">TutupPosisi</span>(<span class="type">POSITION_TYPE_BUY</span>);
+   }
+   <span class="keyword">if</span> (<span class="var">hasSell</span> &amp;&amp; <span class="var">crossUp</span>)
+   {
+      <span class="func">TutupPosisi</span>(<span class="type">POSITION_TYPE_SELL</span>);
+   }
+
+   <span class="comment">// 6. Eksekusi signal (hanya jika tidak ada posisi arah sama)</span>
+   <span class="keyword">if</span> (<span class="var">crossUp</span> &amp;&amp; !<span class="var">hasBuy</span>)
+   {
+      <span class="func">Eksekusi</span>(<span class="type">ORDER_TYPE_BUY</span>,  <span class="var">atrBuf</span>[1]);
+   }
+   <span class="keyword">if</span> (<span class="var">crossDown</span> &amp;&amp; !<span class="var">hasSell</span>)
+   {
+      <span class="func">Eksekusi</span>(<span class="type">ORDER_TYPE_SELL</span>, <span class="var">atrBuf</span>[1]);
+   }
+}
+
+<span class="comment">//+------------------------------------------------------------------+</span>
+<span class="type">int</span> <span class="func">OnDeinit</span>(<span class="type">const</span> <span class="type">int</span> <span class="var">reason</span>)
+{
+   <span class="keyword">return</span> <span class="type">0</span>;
+}
+
+<span class="comment">//+------------------------------------------------------------------+</span>
+<span class="comment">//| Helper: hitung lot berbasis risiko |</span>
+<span class="comment">//+------------------------------------------------------------------+</span>
+<span class="type">double</span> <span class="func">HitungLot</span>(<span class="type">double</span> <span class="var">atr</span>)
+{
+   <span class="keyword">if</span>(<span class="var">atr</span> &lt;= 0.0) <span class="keyword">return</span> 0.0;
+   <span class="type">double</span> <span class="var">slDistance</span> = <span class="var">atr</span> * <span class="var">InpATR_SL_Mult</span>;
+   <span class="type">double</span> <span class="var">riskMoney</span>  = <span class="func">AccountInfoDouble</span>(<span class="type">ACCOUNT_EQUITY</span>) * <span class="var">InpRiskPct</span> / 100.0;
+   <span class="type">double</span> <span class="var">tickSize</span>   = <span class="func">SymbolInfoDouble</span>(<span class="var">_Symbol</span>, <span class="type">SYMBOL_TRADE_TICK_SIZE</span>);
+   <span class="type">double</span> <span class="var">tickValue</span>  = <span class="func">SymbolInfoDouble</span>(<span class="var">_Symbol</span>, <span class="type">SYMBOL_TRADE_TICK_VALUE</span>);
+   <span class="type">double</span> <span class="var">lotRaw</span>     = (<span class="var">riskMoney</span> * <span class="var">tickValue</span>) / (<span class="var">slDistance</span> / <span class="var">tickSize</span> * <span class="var">tickValue</span>);
+   <span class="type">double</span> <span class="var">volMin</span>     = <span class="func">SymbolInfoDouble</span>(<span class="var">_Symbol</span>, <span class="type">SYMBOL_VOLUME_MIN</span>);
+   <span class="type">double</span> <span class="var">volMax</span>     = <span class="func">SymbolInfoDouble</span>(<span class="var">_Symbol</span>, <span class="type">SYMBOL_VOLUME_MAX</span>);
+   <span class="type">double</span> <span class="var">volStep</span>    = <span class="func">SymbolInfoDouble</span>(<span class="var">_Symbol</span>, <span class="type">SYMBOL_VOLUME_STEP</span>);
+
+   <span class="comment">// Bulatkan ke step lot yang valid, lalu clamp</span>
+   <span class="type">double</span> <span class="var">lot</span> = <span class="func">NormalizeDouble</span>(<span class="func">MathFloor</span>(<span class="var">lotRaw</span> / <span class="var">volStep</span>) * <span class="var">volStep</span>, 2);
+   <span class="keyword">if</span>(<span class="var">lot</span> &lt; <span class="var">volMin</span>) <span class="var">lot</span> = <span class="var">volMin</span>;
+   <span class="keyword">if</span>(<span class="var">lot</span> &gt; <span class="var">volMax</span>) <span class="var">lot</span> = <span class="var">volMax</span>;
+   <span class="comment">// Jika tetap melebihi volume_max, skip trade (return 0)</span>
+   <span class="keyword">if</span>(<span class="var">lotRaw</span> &gt; <span class="var">volMax</span>) <span class="keyword">return</span> 0.0;
+   <span class="keyword">return</span> <span class="var">lot</span>;
+}
+
+<span class="comment">//+------------------------------------------------------------------+</span>
+<span class="type">void</span> <span class="func">Eksekusi</span>(<span class="type">ENUM_ORDER_TYPE</span> <span class="var">orderType</span>, <span class="type">double</span> <span class="var">atr</span>)
+{
+   <span class="type">double</span> <span class="var">lot</span> = <span class="var">InpUseFixedLot</span> ? <span class="var">InpFixedLot</span> : <span class="func">HitungLot</span>(<span class="var">atr</span>);
+   <span class="keyword">if</span>(<span class="var">lot</span> &lt;= 0.0)
+   {
+      <span class="func">Print</span>(<span class="string">"Lot 0 — skip trade (risiko terlalu besar / volume max)"</span>);
+      <span class="keyword">return</span>;
+   }
+
+   <span class="type">double</span> <span class="var">slDist</span> = <span class="var">atr</span> * <span class="var">InpATR_SL_Mult</span>;
+   <span class="type">double</span> <span class="var">tpDist</span> = <span class="var">atr</span> * <span class="var">InpATR_TP_Mult</span>;
+
+   <span class="type">double</span> <span class="var">price</span>, <span class="var">sl</span>, <span class="var">tp</span>;
+   <span class="keyword">switch</span>(<span class="var">orderType</span>)
+   {
+      <span class="keyword">case</span> <span class="type">ORDER_TYPE_BUY</span>:
+         <span class="var">price</span> = <span class="func">SymbolInfoDouble</span>(<span class="var">_Symbol</span>, <span class="type">SYMBOL_ASK</span>);
+         <span class="var">sl</span> = <span class="func">NormalizeDouble</span>(<span class="var">price</span> - <span class="var">slDist</span>, <span class="var">_Digits</span>);
+         <span class="var">tp</span> = <span class="func">NormalizeDouble</span>(<span class="var">price</span> + <span class="var">tpDist</span>, <span class="var">_Digits</span>);
+         <span class="keyword">if</span>(!<span class="var">trade</span>.<span class="func">Buy</span>(<span class="var">lot</span>, <span class="var">_Symbol</span>, <span class="var">price</span>, <span class="var">sl</span>, <span class="var">tp</span>, <span class="string">"EMA cross buy"</span>))
+            <span class="func">Print</span>(<span class="string">"BUY gagal: "</span> + <span class="func">IntegerToString</span>(<span class="var">trade</span>.<span class="func">ResultRetcode</span>()));
+         <span class="keyword">break</span>;
+      <span class="keyword">case</span> <span class="type">ORDER_TYPE_SELL</span>:
+         <span class="var">price</span> = <span class="func">SymbolInfoDouble</span>(<span class="var">_Symbol</span>, <span class="type">SYMBOL_BID</span>);
+         <span class="var">sl</span> = <span class="func">NormalizeDouble</span>(<span class="var">price</span> + <span class="var">slDist</span>, <span class="var">_Digits</span>);
+         <span class="var">tp</span> = <span class="func">NormalizeDouble</span>(<span class="var">price</span> - <span class="var">tpDist</span>, <span class="var">_Digits</span>);
+         <span class="keyword">if</span>(!<span class="var">trade</span>.<span class="func">Sell</span>(<span class="var">lot</span>, <span class="var">_Symbol</span>, <span class="var">price</span>, <span class="var">sl</span>, <span class="var">tp</span>, <span class="string">"EMA cross sell"</span>))
+            <span class="func">Print</span>(<span class="string">"SELL gagal: "</span> + <span class="func">IntegerToString</span>(<span class="var">trade</span>.<span class="func">ResultRetcode</span>()));
+         <span class="keyword">break</span>;
+   }
+}
+
+<span class="comment">//+------------------------------------------------------------------+</span>
+<span class="type">void</span> <span class="func">TutupPosisi</span>(<span class="type">ENUM_POSITION_TYPE</span> <span class="var">type</span>)
+{
+   <span class="keyword">for</span>(<span class="type">int</span> <span class="var">i</span> = <span class="func">PositionsTotal</span>() - 1; <span class="var">i</span> &gt;= 0; <span class="var">i</span>--)
+   {
+      <span class="type">long</span> <span class="var">ticket</span> = <span class="func">PositionGetTicket</span>(<span class="var">i</span>);
+      <span class="keyword">if</span>(<span class="var">ticket</span> == 0) <span class="keyword">continue</span>;
+      <span class="keyword">if</span>(!<span class="func">PositionSelectByTicket</span>(<span class="var">ticket</span>)) <span class="keyword">continue</span>;
+      <span class="keyword">if</span>(<span class="func">PositionGetString</span>(<span class="type">POSITION_SYMBOL</span>) != <span class="var">_Symbol</span>)  <span class="keyword">continue</span>;
+      <span class="keyword">if</span>(<span class="func">PositionGetInteger</span>(<span class="type">POSITION_MAGIC</span>)  != <span class="var">InpMagic</span>)  <span class="keyword">continue</span>;
+      <span class="keyword">if</span>(<span class="func">PositionGetInteger</span>(<span class="type">POSITION_TYPE</span>)   != <span class="var">type</span>) <span class="keyword">continue</span>;
+      <span class="keyword">if</span>(!<span class="var">trade</span>.<span class="func">PositionClose</span>(<span class="var">ticket</span>))
+         <span class="func">Print</span>(<span class="string">"Close gagal: "</span> + <span class="func">IntegerToString</span>(<span class="var">trade</span>.<span class="func">ResultRetcode</span>()));
+   }
+}</div>
+
+    <div class="callout warn">
+      <span class="title">⚠️ Hal yang sering salah di sini</span>
+      <ul>
+        <li><strong>Repainting</strong> — pakai baris yang masih bergerak (indeks 0) untuk sinyal. Selalu putuskan di baris close (indeks 1).</li>
+        <li><strong>Tidak cek posisi lama</strong> — setiap tick EA akan pasang order baru. Selalu cek dulu <span class="inline-code">PositionsTotal()</span>.</li>
+        <li><strong>Magic number sama</strong> antar EA di chart berbeda — pakai magic unik per EA agar bisa dibedakan.</li>
+        <li><strong>Lot melampaui volume_max</strong> — selalu clamp ke range <span class="inline-code">SYMBOL_VOLUME_MIN</span>–<span class="inline-code">SYMBOL_VOLUME_MAX</span>.</li>
+        <li><strong>SL/TP di bawah stop level broker</strong> — cek <span class="inline-code">SYMBOL_TRADE_STOPS_LEVEL</span>, jangan set SL/TP terlalu dekat dengan harga.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================ SECTION 6 ============================ -->
+  <section id="sec6">
+    <h2><span class="num">06</span> Kelas CTrade — Cara Modern Eksekusi Order </h2>
+
+    <p>Kelas <span class="inline-code">CTrade</span> (dari <span class="inline-code">Trade\Trade.mqh</span>) adalah cara
+       standar untuk eksekusi order di MQL5. Lebih aman daripada <span class="inline-code">OrderSend()</span> manual
+       karena menangani retry, slippage, dan validasi broker secara otomatis.</p>
+
+    <h3>Setup &amp; penggunaan</h3>
+    <div class="code-block"><span class="keyword">#include</span> <span class="string">&lt;Trade\Trade.mqh&gt;</span>
+<span class="type">CTrade</span> <span class="var">trade</span>;
+
+<span class="comment">// di OnInit():</span>
+<span class="var">trade</span>.<span class="func">SetExpertMagicNumber</span>(<span class="var">InpMagic</span>);   <span class="comment">// tag unik posisi</span>
+<span class="var">trade</span>.<span class="func">SetDeviationInPoints</span>(<span class="var">InpSlippage</span>); <span class="comment">// slippage maksimum</span>
+<span class="var">trade</span>.<span class="func">SetAsyncMode</span>(<span class="type">false</span>);                    <span class="comment">// blocking (default, lebih simpel)</span>
+
+<span class="comment">// Order baru:</span>
+<span class="var">trade</span>.<span class="func">Buy</span>(<span class="type">double</span> <span class="var">volume</span>, <span class="string">string</span> <span class="var">symbol</span> = 0,
+              <span class="type">double</span> <span class="var">price</span> = 0.0,
+              <span class="type">double</span> <span class="var">sl</span> = 0.0, <span class="type">double</span> <span class="var">tp</span> = 0.0,
+              <span class="string">string</span> <span class="var">comment</span> = <span class="string">""</span>);
+<span class="var">trade</span>.<span class="func">Sell</span>(<span class="type">double</span> <span class="var">volume</span>, <span class="string">string</span> <span class="var">symbol</span> = 0,
+               <span class="type">double</span> <span class="var">price</span> = 0.0,
+               <span class="type">double</span> <span class="var">sl</span> = 0.0, <span class="type">double</span> <span class="var">tp</span> = 0.0,
+               <span class="string">string</span> <span class="var">comment</span> = <span class="string">""</span>);
+
+<span class="comment">// Modifikasi posisi:</span>
+<span class="var">trade</span>.<span class="func">PositionModify</span>(<span class="type">ulong</span> <span class="var">ticket</span>, <span class="type">double</span> <span class="var">sl</span>, <span class="type">double</span> <span class="var">tp</span>);
+<span class="var">trade</span>.<span class="func">PositionClose</span>(<span class="type">ulong</span> <span class="var">ticket</span>);
+<span class="var">trade</span>.<span class="func">PositionClosePartial</span>(<span class="type">ulong</span> <span class="var">ticket</span>, <span class="type">double</span> <span class="var">volume</span>);
+
+<span class="comment">// Cek hasil:</span>
+<span class="type">uint</span> <span class="var">ret</span> = <span class="var">trade</span>.<span class="func">ResultRetcode</span>();   <span class="comment">// 10009 = DONE, 10008 = DONE_PARTIAL</span>
+<span class="type">string</span> <span class="var">err</span> = <span class="var">trade</span>.<span class="func">ResultRetcodeDescription</span>();
+<span class="type">double</span> <span class="var">fill</span> = <span class="var">trade</span>.<span class="func">ResultPrice</span>();
+<span class="type">ulong</span> <span class="var">ord</span>   = <span class="var">trade</span>.<span class="func">ResultOrder</span>();</div>
+
+    <div class="callout tip">
+      <span class="title">✅ Selalu cek retcode</span>
+      Retcode 10009 = sukses, 10008 = partial. Kode lain adalah error.
+      Contoh: 10021 = requote, 10022 = harga, 10023 = requote, 10024 = broker,
+      10025 = no money, 10026 = market closed, 10028 = stopped out, 10029 = rejected,
+      10030 = timeout, 10031 = order denied.
+    </div>
+  </section>
+
+  <!-- ============================ SECTION 7 ============================ -->
+  <section id="sec7">
+    <h2><span class="num">07</span> Money Management &amp; Risiko </h2>
+
+    <p>Ini bagian yang paling menentukan apakah EA-mu bertahan lama atau tidak.
+       Lebih penting daripada sinyal.</p>
+
+    <h3>Aturan risiko standar</h3>
+    <div class="tbl-wrap"><table>
+      <tr><th>Prinsip</th><th>Nilai umum</th><th>Keterangan</th></tr>
+      <tr><td>Risiko per trade</td><td><strong style="color:var(--green)">0.5–2%</strong> equity</td><td>Lebih besar dari 2% = sangat agresif</td></tr>
+      <tr><td>Risiko per hari</td><td><strong style="color:var(--yellow)">≤ 3–5%</strong> equity</td><td>Stop jika tercapai, tunggu esok hari</td></tr>
+      <tr><td>Risiko per bulan</td><td><strong style="color:var(--yellow)">≤ 10%</strong> equity</td><td>Red flag jika sering tembus</td></tr>
+      <tr><td>R:R minimum</td><td><strong style="color:var(--green)">≥ 1.5:1</strong></td><td>Win rate 50% sudah bisa profit</td></tr>
+      <tr><td>Max drawdown</td><td><strong style="color:var(--red)">≤ 20%</strong></td><td>Stop trading jika tembus</td></tr>
+    </table></div>
+
+    <h3>Hitung lot dinamis dari risiko</h3>
+    <div class="code-block"><span class="type">double</span> <span class="func">HitungLot</span>(<span class="type">double</span> <span class="var">slDistance</span>)
+{
+   <span class="comment">// 1. Uang yang boleh hilang</span>
+   <span class="type">double</span> <span class="var">riskMoney</span> = <span class="func">AccountInfoDouble</span>(<span class="type">ACCOUNT_EQUITY</span>) * <span class="var">InpRiskPct</span> / 100.0;
+
+   <span class="comment">// 2. Nilai per lot untuk SL ini</span>
+   <span class="type">double</span> <span class="var">pipValue</span>  = <span class="func">PipValue</span>(<span class="var">_Symbol</span>);          <span class="comment">// USD per pip per lot</span>
+   <span class="type">double</span> <span class="var">slPips</span>    = <span class="var">slDistance</span> / <span class="func">PipSize</span>(<span class="var">_Symbol</span>);
+   <span class="type">double</span> <span class="var">lotRaw</span>    = <span class="var">riskMoney</span> / (<span class="var">slPips</span> * <span class="var">pipValue</span>);
+
+   <span class="comment">// 3. Normalisasi &amp; clamp</span>
+   <span class="type">double</span> <span class="var">step</span> = <span class="func">SymbolInfoDouble</span>(<span class="var">_Symbol</span>, <span class="type">SYMBOL_VOLUME_STEP</span>);
+   <span class="type">double</span> <span class="var">minL</span> = <span class="func">SymbolInfoDouble</span>(<span class="var">_Symbol</span>, <span class="type">SYMBOL_VOLUME_MIN</span>);
+   <span class="type">double</span> <span class="var">maxL</span> = <span class="func">SymbolInfoDouble</span>(<span class="var">_Symbol</span>, <span class="type">SYMBOL_VOLUME_MAX</span>);
+   <span class="type">double</span> <span class="var">lot</span> = <span class="func">MathFloor</span>(<span class="var">lotRaw</span> / <span class="var">step</span>) * <span class="var">step</span>;
+   <span class="keyword">if</span>(<span class="var">lot</span> &lt; <span class="var">minL</span>) <span class="var">lot</span> = <span class="var">minL</span>;
+   <span class="keyword">if</span>(<span class="var">lot</span> &gt; <span class="var">maxL</span>) <span class="var">lot</span> = <span class="var">maxL</span>;
+   <span class="keyword">if</span>(<span class="var">lotRaw</span> &gt; <span class="var">maxL</span>) <span class="keyword">return</span> 0.0;   <span class="comment">// risiko terlalu besar untuk broker</span>
+   <span class="keyword">return</span> <span class="func">NormalizeDouble</span>(<span class="var">lot</span>, 2);
+}
+
+<span class="comment">// Helper untuk FX (USD-quoted) &amp; gold:</span>
+<span class="type">double</span> <span class="func">PipSize</span>(<span class="string">string</span> <span class="var">sym</span>)
+{
+   <span class="comment">// FX: pip = 0.0001; JPY: 0.01; gold: 0.01 (mengikuti broker)</span>
+   <span class="type">double</span> <span class="var">pt</span> = <span class="func">SymbolInfoDouble</span>(<span class="var">sym</span>, <span class="type">SYMBOL_POINT</span>);
+   <span class="type">string</span> <span class="var">s</span> = <span class="func">StringSubstr</span>(<span class="var">sym</span>, 3, 3);
+   <span class="keyword">if</span>(<span class="func">StringFind</span>(<span class="var">s</span>, <span class="string">"JPY"</span>) == 0) <span class="keyword">return</span> 10 * <span class="var">pt</span>;
+   <span class="keyword">return</span> 10 * <span class="var">pt</span>;   <span class="comment">// asumsi FX umum</span>
+}
+<span class="type">double</span> <span class="func">PipValue</span>(<span class="string">string</span> <span class="var">sym</span>)
+{
+   <span class="comment">// USD-quoted: 1 lot = 100.000 unit → 1 pip = $10</span>
+   <span class="type">double</span> <span class="var">pip</span> = <span class="func">PipSize</span>(<span class="var">sym</span>);
+   <span class="type">double</span> <span class="var">unit</span> = <span class="func">SymbolInfoDouble</span>(<span class="var">sym</span>, <span class="type">SYMBOL_TRADE_CONTRACT_SIZE</span>);
+   <span class="keyword">return</span> (<span class="var">unit</span> * <span class="var">pip</span>) / <span class="func">SymbolInfoDouble</span>(<span class="var">sym</span>, <span class="type">SYMBOL_TRADE_TICK_SIZE</span>);
+}</div>
+
+    <div class="callout danger">
+      <span class="title">🚨 Jangan pernah</span>
+      <ul>
+        <li>Tutup rugi dengan lot lebih besar (martingale) — itu cara paling cepat akun blow.</li>
+        <li>Pakai fixed lot besar di akun kecil — risiko relatif melonjak.</li>
+        <li>Abaikan <em>spread</em> saat backtest — hasilnya bisa terlihat bagus tapi live rugi.</li>
+        <li>Backtest di 1 pair saja lalu langsung live.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================ SECTION 8 ============================ -->
+  <section id="sec8">
+    <h2><span class="num">08</span> Strategy Tester &amp; Backtest </h2>
+
+    <p>MT5 punya Strategy Tester bawaan (tekan <span class="inline-code">Ctrl+R</span> di chart).
+       Gunakan untuk validasi logika EA sebelum live.</p>
+
+    <h3>Alur kerja tester</h3>
+    <ol>
+      <li><strong>Pilih model simulasi</strong>
+         <ul>
+           <li>"Every tick" — paling akurat, lambat. <em>Pakai ini untuk backtest final.</em></li>
+           <li>"Every tick based on real ticks" — paling akurat &amp; cepat. Data tick dari broker.</li>
+           <li>"Control points" — simulasi 3 titik per bar. Cepat tapi bisa salah di volatilitas.</li>
+         </ul></li>
+      <li><strong>Periode backtest</strong> — minimal 1 tahun, ideal 3–5 tahun, termasuk bear &amp; bull market.</li>
+      <li><strong>Metode optimasi</strong> — "Fast", "Brute force", "Genetic Algorithm".
+         Untuk pemula: pakai brute force di parameter terbatas (≤ 300 kombinasi).</li>
+      <li><strong>Metric ranking</strong> — pakai <em>Profit Factor</em> atau <em>Custom metric</em>.
+         Hindari mengoptimasi hanya pada profit absolut (overfitting).</li>
+    </ol>
+
+    <h3>Metric yang harus dicek</h3>
+    <div class="tbl-wrap"><table>
+      <tr><th>Metric</th><th>Nilai sehat</th><th>Keterangan</th></tr>
+      <tr><td>Profit Factor</td><td style="color:var(--green);font-weight:600">&gt; 1.5</td><td>Profit gross / Loss gross</td></tr>
+      <tr><td>Recovery Factor</td><td style="color:var(--green);font-weight:600">&gt; 1.0</td><td>Total profit / Max drawdown</td></tr>
+      <tr><td>Max Drawdown</td><td style="color:var(--yellow);font-weight:600">&lt; 20%</td><td>Semakin kecil, semakin aman</td></tr>
+      <tr><td>Win Rate</td><td>30–70%</td><td>Kombinasi dengan R:R menentukan</td></tr>
+      <tr><td>Number of Trades</td><td style="color:var(--green);font-weight:600">&gt; 100</td><td>Sampel minim agar statistik valid</td></tr>
+      <tr><td>Expected Payoff</td><td style="color:var(--green);font-weight:600">&gt; 0</td><td>Profit rata-rata per trade</td></tr>
+    </table></div>
+
+    <div class="callout warn">
+      <span class="title">⚠️ Kurva profit &amp; equity harus mulus</span>
+      Jika kurva profit naik-turun ekstrem dengan satu trade yang besar
+      menutupi 1000 trade kecil → EA tidak robust, itu adalah <em>lucky trade</em>, bukan sistem.
+      Kurva yang baik = naik bertahap dengan drawdown yang terkendali.
+    </div>
+
+    <h3>Walk-forward (wajib sebelum live)</h3>
+    <ol>
+      <li>Optimasi parameter di periode 2018–2022 (in-sample).</li>
+      <li>Uji parameter terpilih di 2023–2024 (out-of-sample / walk-forward).</li>
+      <li>Jika hasil out-of-sample turun drastis dibanding in-sample → <em>overfitting</em>. Tweak kembali.</li>
+      <li>Forward-test di demo selama 1–2 bulan sebelum live.</li>
+    </ol>
+  </section>
+
+  <!-- ============================ SECTION 9 ============================ -->
+  <section id="sec9">
+    <h2><span class="num">09</span> Alur Kerja: Dari Ide ke Live </h2>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h4>Validasi ide</h4>
+        <p>Pastikan strategimu punya logika ekonomi / teknikal yang jelas, bukan sekadar
+           "terlihat bagus di backtest". Tanya: apa yang membuat sinyal ini muncul, dan mengapa
+           sinyal ini menghasilkan edge?</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h4>Buat EA di MetaEditor</h4>
+        <p>Salin skeleton dari Bagian 5. Tulis logika sinyal di <span class="inline-code">OnTick()</span>.
+           Gunakan <span class="inline-code">Print()</span> untuk log debug. Compile (F7) — pastikan
+           0 error, 0 warning (warning "possible loss of data" sering berarti type cast
+           yang salah — perbaiki).</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h4>Backtest di Strategy Tester</h4>
+        <p>Mode "Every tick based on real ticks", periode 3–5 tahun, cek semua metric
+           di Bagian 8. Jika salah satu metric buruk → balik ke step 1 atau 2.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <h4>Forward-test di demo</h4>
+        <p>Dipasang di akun demo MT5 selama 1–2 bulan. Pantau apakah hasil live
+           konsisten dengan backtest (perbedaan wajar ±10–15% karena slippage &amp; spread
+           fluktuatif).</p>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <h4>Live dengan lot kecil</h4>
+        <p>Mulai dari 0.01–0.10 lot di akun dengan risiko per trade ≤ 1%.
+           Monitor 1 bulan. Jika hasil sesuai backtest → naikkan lot bertahap.
+           Jika deviasi besar → kembali ke demo, cari penyebab.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <h4>Dokumentasi &amp; evaluasi berkala</h4>
+        <p>Simpan semua hasil backtest, parameter, dan screenshot laporan di
+           folder <span class="inline-code">MQL5/Experts/Docs/</span> (atau folder terpisah).
+           Evaluasi tiap bulan: masih edge-nya ada? Market regime berubah?</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ SECTION 10 ============================ -->
+  <section id="sec10">
+    <h2><span class="num">10</span> Troubleshooting &amp; Kesalahan Umum </h2>
+
+    <div class="tbl-wrap"><table>
+      <tr><th>Gejala</th><th>Penyebab</th><th>Solusi</th></tr>
+      <tr>
+        <td>EA tidak muncul di Navigator</td>
+        <td>File tidak di folder <span class="inline-code">MQL5/Experts/</span>, atau belum di-compile</td>
+        <td>Salin file, buka MetaEditor, F7 untuk compile, lalu F5 di Navigator MT5 untuk refresh</td>
+      </tr>
+      <tr>
+        <td>Order tidak masuk di live (tetapi backtest normal)</td>
+        <td>Trading mode disabled, atau server sedang maintenance</td>
+        <td>Check <span class="inline-code">SymbolInfoInteger(SYMBOL_TRADE_MODE)</span> — jika disabled, skip</td>
+      </tr>
+      <tr>
+        <td>Retcode 10019 (TRADE_RETCODE_REQUOTE)</td>
+        <td>Slippage &gt; <span class="inline-code">InpSlippage</span></td>
+        <td>Perbesar nilai slippage (mis. 50 points), atau pakai <span class="inline-code">trade.Buy</span> dengan parameter <em>price</em> = 0 (auto)</td>
+      </tr>
+      <tr>
+        <td>Retcode 10025 (TRADE_RETCODE_NOT_MONEY)</td>
+        <td>Lot terlalu besar untuk margin available</td>
+        <td>Periksa margin requirement; kurangi lot</td>
+      </tr>
+      <tr>
+        <td>EA pasang order terus-menerus</td>
+        <td>Tidak cek posisi lama di <span class="inline-code">OnTick</span></td>
+        <td>Selalu cek <span class="inline-code">PositionsTotal()</span> sebelum pasang order baru</td>
+      </tr>
+      <tr>
+        <td>Nilai lot 0 atau 0.01 untuk semua trade</td>
+        <td>Perhitungan lot salah / <span class="inline-code">InpRiskPct</span> terlalu kecil</td>
+        <td>Cek formula <span class="inline-code">HitungLot()</span> (Bagian 7), pastikan <span class="inline-code">tickValue</span> dan <span class="inline-code">tickSize</span> benar</td>
+      </tr>
+      <tr>
+        <td>EA hidup tapi tidak bereaksi sama sekali</td>
+        <td>Tombol "Allow Algo Trading" (toolbar) di MT5 belum ON, atau EA-nya off di chart</td>
+        <td>Klik toolbar "Algo Trading" di MT5; di chart, pastikan nama EA tidak dicross-out</td>
+      </tr>
+      <tr>
+        <td>Warning "possible loss of data" saat compile</td>
+        <td>Cast tipe: <span class="inline-code">int</span> ke <span class="inline-code">double</span> atau sebaliknya</td>
+        <td>Gunakan cast eksplisit: <span class="inline-code">(double)myInt</span>, atau <span class="inline-code">MathRound</span></td>
+      </tr>
+    </table></div>
+
+    <div class="callout info">
+      <span class="title">💡 Trik debugging</span>
+      Gunakan <span class="inline-code">Print()</span> dan <span class="inline-code">PrintFormat()</span> untuk
+      log di setiap titik kritis. Lalu baca tab <em>Expert</em> di MT5. Untuk backtest,
+      log tersimpan di file <span class="inline-code">backtest_report.html</span> di folder tester.
+    </div>
+  </section>
+
+  <!-- ============================ SECTION 11 ============================ -->
+  <section id="sec11">
+    <h2><span class="num">11</span> Roadmap Lanjutan </h2>
+
+    <p>Setelah menguasai dasar di atas, lanjutkan ke topik berikut (urutan disarankan):</p>
+
+    <div class="grid">
+      <div class="card">
+        <h4><span class="ci">📈</span>Multi-symbol</h4>
+        <p>EA yang bekerja di beberapa pair sekaligus, dengan magic number per pair dan manajemen posisi terpisah.</p>
+      </div>
+      <div class="card">
+        <h4><span class="ci">⏰</span>Breakout strategy</h4>
+        <p>Strategi <em>range breakout</em> (mis. Asian range → breakout sesi London / NY), pakai sesi waktu.</p>
+      </div>
+      <div class="card">
+        <h4><span class="ci">🎚️</span>Trailing stop &amp; break-even</h4>
+        <p>Kelola posisi yang sudah open, pakai <span class="inline-code">PositionModify</span> secara berkala.</p>
+      </div>
+      <div class="card">
+        <h4><span class="ci">⚖️</span>Money management dinamis</h4>
+        <p>Fixed fractional, Kelly criterion (dengan diskon), atau ATR-based lot sizing.</p>
+      </div>
+      <div class="card">
+        <h4><span class="ci">🕸️</span>Grid / basket / martingale</h4>
+        <p>Strategi multi-order, wajib pahami <em>drawdown risk</em> sebelum live. Jangan pakai tanpa backtest panjang di kondisi bearish.</p>
+      </div>
+      <div class="card">
+        <h4><span class="ci">📰</span>News &amp; session filter</h4>
+        <p>Hindari entry saat berita high-impact (NFP, FOMC, CPI) atau di luar sesi tertentu. Bisa pakai <span class="inline-code">MQL5 Calendar</span> library resmi.</p>
+      </div>
+      <div class="card">
+        <h4><span class="ci">🧮</span>Custom indicator</h4>
+        <p>Buat indikator sendiri dengan <span class="inline-code">OnCalculate</span>, bukan hanya EA.</p>
+      </div>
+      <div class="card">
+        <h4><span class="ci">🌐</span>Integrasi web</h4>
+        <p>Kirim data ke Telegram / Discord via <span class="inline-code">WebRequest</span>, atau tarik data dari API (dengan whitelist di Tools → Options → Expert Advisors).</p>
+      </div>
+      <div class="card">
+        <h4><span class="ci">🧬</span>Optimasi parameter otomatis</h4>
+        <p>Gunakan <em>Walk-Forward Analysis</em> dengan parameter grid + GA, simpan hasil ke CSV.</p>
+      </div>
+      <div class="card">
+        <h4><span class="ci">🖥️</span>Hosting VPS</h4>
+        <p>Untuk EA yang harus live 24/5, pakai VPS (Forex VPS, AWS, dsb.) dan akses remote MT5 via RDP.</p>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <span class="title">✅ Prinsip hidup trading otomatis</span>
+      <strong>EA tidak menggantikan analisis</strong>. EA adalah eksekutor.
+      Jika strategimu tidak bisa dijelaskan dengan logis dalam 1 paragraf,
+      EA-nya tidak akan bertahan lama.
+    </div>
+  </section>
+
+  <!-- ============================ SECTION 12 ============================ -->
+  <section id="sec12">
+    <h2><span class="num">12</span> Sumber Belajar </h2>
+
+    <div class="grid">
+      <div class="card">
+        <h4><span class="ci">📄</span>Dokumentasi Resmi</h4>
+        <p><a href="https://www.mql5.com/en/docs" target="_blank">mql5.com/en/docs</a> — semua fungsi, class, dan event dengan contoh. Ini referensi utama, wajib dibaca sebelum memakai fungsi apa pun.</p>
+      </div>
+      <div class="card">
+        <h4><span class="ci">🧩</span>CodeBase (Contoh Siap Pakai)</h4>
+        <p><a href="https://www.mql5.com/en/code" target="_blank">mql5.com/en/code</a> — ribuan EA &amp; indikator open-source. Cari yang sederhana (50–200 baris), pahami baris per baris, lalu modifikasi.</p>
+      </div>
+      <div class="card">
+        <h4><span class="ci">💬</span>Forum MQL5</h4>
+        <p><a href="https://www.mql5.com/en/forum" target="_blank">mql5.com/en/forum</a> — tanya, cek jawaban ahli. Ada section khusus "Expert Advisor".</p>
+      </div>
+      <div class="card">
+        <h4><span class="ci">▶️</span>YouTube (Visual)</h4>
+        <p>Channel "MQL5 Academy", "Trading Channel", "FX AutoTrader" — tutorial step-by-step dengan demo di MetaEditor. Cocok untuk visual learner.</p>
+      </div>
+      <div class="card">
+        <h4><span class="ci">📚</span>Contoh di MQL5</h4>
+        <p>Klik <em>Help → Examples</em> di MetaEditor — ada puluhan EA contoh resmi dari MetaQuotes, lengkap dengan komentar. Baca satu per satu.</p>
+      </div>
+      <div class="card">
+        <h4><span class="ci">📰</span>Artikel Trading</h4>
+        <p><a href="https://www.mql5.com/en/articles" target="_blank">mql5.com/en/articles</a> — artikel mendalam: backtest metodologi, walk-forward, money management, strategi breakout, dsb.</p>
+      </div>
+    </div>
+
+    <h3>Latihan harian yang efektif</h3>
+    <ol>
+      <li>Baca 1 artikel / contoh per hari dari CodeBase.</li>
+      <li>Coba modifikasi 1 hal (ganti indikator, tambah SL/TP, tambah filter).</li>
+      <li>Backtest perubahanmu. Bandingkan dengan hasil sebelumnya.</li>
+      <li>Catat di jurnal: "Hari ini saya paham X, masih bingung Y".</li>
+      <li>Tiap minggu: forward-test di demo, review apa yang berubah.</li>
+    </ol>
+  </section>
+
+  <footer>
+    <p>Materi ini dibuat untuk <strong>Reko</strong> · 14 Desember 2026</p>
+    <div class="sep">
+      <p>Simpan sebagai file <span class="inline-code">.html</span>, buka di browser. Untuk edit, buka dengan text editor.</p>
+    </div>
+    <p>Sumber utama: <a href="https://www.mql5.com/en/docs" target="_blank">MQL5 Documentation</a>
+       · <a href="https://www.mql5.com/en/code" target="_blank">CodeBase</a> ·
+       <a href="https://www.mql5.com/en/articles" target="_blank">Articles</a></p>
+  </footer>
+
+  </main><!-- /main-col -->
+</div><!-- /container -->
+
+<button id="toTop" title="Kembali ke atas">↑</button>
+
+<script>
+// ===== progress bar =====
+const progress = document.getElementById('progress');
+const toTop = document.getElementById('toTop');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  progress.style.width = pct + '%';
+  toTop.classList.toggle('show', h.scrollTop > 600);
+}, { passive: true });
+toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+// ===== active sidebar link (scroll spy) =====
+const links = document.querySelectorAll('#sideNav a');
+const secs = Array.from(document.querySelectorAll('section[id]'));
+const spy = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+secs.forEach(s => spy.observe(s));
+
+// ===== copy button =====
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = document.getElementById(btn.dataset.target);
+    const text = target.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const old = btn.textContent;
+      btn.textContent = '✅ Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = old;
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  });
+});
+</script>
+</body>
+</html>
